@@ -7,6 +7,11 @@ services:
       dockerfile: .loopforge/preview/backend.Dockerfile
     environment:
       PORT: "8080"
+      TZ: Asia/Shanghai
+    # Backend must resolve sandbox.evonetonline.com; use public resolvers in case the default upstream DNS fails
+    dns:
+      - 223.5.5.5
+      - 8.8.8.8
     expose:
       - "8080"
     restart: unless-stopped
