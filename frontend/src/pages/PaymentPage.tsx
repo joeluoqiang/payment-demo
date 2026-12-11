@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, Form, Input, Button, Row, Col, Typography, Space, Alert, Divider, Tag, Steps, Switch, Select } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -19,7 +19,7 @@ import { useApp } from '../context/AppContext';
 import { useDeveloperMode } from '../context/DeveloperModeContext';
 
 // 从API_BASE_URL获取后端域名，用于构建webhook URL
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
 const { Title, Text } = Typography;
 const { Step } = Steps;
@@ -53,6 +53,15 @@ const PaymentPage: React.FC<PaymentPageProps> = ({ country, scenario }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const dropinCardRef = useRef<HTMLDivElement>(null);
+  const isDropinReady = scenario.type === 'dropin' && !!result?.success && !!result?.sessionId;
+
+  // Drop-in 会话创建后，把收银台滚动到可视区域顶部，用户无需手动下滑
+  useEffect(() => {
+    if (isDropinReady && dropinCardRef.current) {
+      dropinCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [isDropinReady, result?.sessionId]);
   const [error, setError] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [currentOrderId, setCurrentOrderId] = useState<string>(''); // 存储当前的订单ID
@@ -189,7 +198,7 @@ const PaymentPage: React.FC<PaymentPageProps> = ({ country, scenario }) => {
         merchantTransId,
         paymentType: scenario.type,
         returnUrl: `${baseUrl}/payment-result?orderId=${merchantTransId}&paymentType=${scenario.type}&amount=${currentTotal}&currency=${currentCurrency}${devModeEnabled ? '&devMode=true' : ''}`,
-        webhookUrl: `${API_BASE_URL}/api/v1/payment/webhook`,
+        webhookUrl: `${API_BASE_URL || window.location.origin}/api/v1/payment/webhook`,
       };
 
       let response;
@@ -576,7 +585,8 @@ const PaymentPage: React.FC<PaymentPageProps> = ({ country, scenario }) => {
                 />
               )}
 
-              {result && (
+              {/* Drop-in 成功时会话详情只在开发者模式显示，避免把收银台挤到首屏以下 */}
+              {result && (!isDropinReady || devModeEnabled) && (
                 <Alert
                   message={result.success ? 'Payment Initiated' : 'Error'}
                   description={
@@ -600,19 +610,17 @@ const PaymentPage: React.FC<PaymentPageProps> = ({ country, scenario }) => {
               {!result && renderPaymentForm()}
 
               {scenario.type === 'dropin' && result?.sessionId && (
-                <Card title="Complete Your Payment" className="dropin-card">
+                <div ref={dropinCardRef} className="dropin-card-anchor">
+                <Card
+                  title={<span><LockOutlined /> Complete Your Payment</span>}
+                  className="dropin-card"
+                  size="small"
+                >
                   <Alert
-                    message="Secure Payment"
-                    description="Your payment will be processed securely using DROPIN integration."
-                    type="info"
-                    showIcon
-                    style={{ marginBottom: 16 }}
-                  />
-                  <Alert
-                    message="You can use the following card information for testing: Card Number: 4895 3301 1111 1119, Expiry Date: 12/31, CVV: 390, If OTP is required, please enter: 123456"
+                    message="Test card: 4895 3301 1111 1119 · Exp 12/31 · CVV 390 · OTP 123456"
                     type="warning"
                     showIcon
-                    style={{ marginBottom: 16 }}
+                    style={{ marginBottom: 12 }}
                   />
                   <DropInComponent
                     key={result.sessionId} // 强制React在sessionId变化时重新挂载组件
@@ -636,6 +644,7 @@ const PaymentPage: React.FC<PaymentPageProps> = ({ country, scenario }) => {
                     }}
                   />
                 </Card>
+                </div>
               )}
             </Space>
           </Col>
