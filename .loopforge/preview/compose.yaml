@@ -19,6 +19,11 @@ services:
         VITE_API_BASE_URL: same-origin
     depends_on:
       - backend
-    ports:
+    expose:
       - "80"
     restart: unless-stopped
+
+# Entry service exposed by the preview platform
+x-loopforge-preview:
+  service: web
+  port: 80
