@@ -17,7 +17,7 @@ import { useDeveloperMode } from '../context/DeveloperModeContext';
 import DeveloperPanel from '../components/DeveloperPanel';
 import type { StoredToken } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -218,7 +218,7 @@ const PaymentResultPage: React.FC = () => {
         currency: recurringCurrency,
         merchantTransId,
         returnUrl: `${baseUrl}/payment-result?orderId=${merchantTransId}&paymentType=recurring&amount=${recurringAmount}&currency=${recurringCurrency}${devModeEnabled ? '&devMode=true' : ''}`,
-        webhookUrl: `${API_BASE_URL}/api/v1/payment/webhook`,
+        webhookUrl: `${API_BASE_URL || window.location.origin}/api/v1/payment/webhook`,
       });
 
       console.log('[PaymentResult] 后续订阅支付响应:', response);

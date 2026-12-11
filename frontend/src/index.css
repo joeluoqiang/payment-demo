@@ -1291,3 +1291,12 @@ body {
   text-align: center;
   padding: 16px 0;
 }
+
+/* Drop-in 收银台：自动滚动时在顶部留出间距 */
+.dropin-card-anchor {
+  scroll-margin-top: 16px;
+}
+
+.dropin-card-anchor .dropin-card {
+  margin-top: 16px !important;
+}

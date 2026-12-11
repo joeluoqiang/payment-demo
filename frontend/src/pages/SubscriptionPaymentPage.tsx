@@ -20,7 +20,7 @@ import { useApp } from '../context/AppContext';
 import { useDeveloperMode } from '../context/DeveloperModeContext';
 import Cookies from 'js-cookie';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
 const { Title, Text, Paragraph } = Typography;
 const { Step } = Steps;
@@ -132,7 +132,7 @@ const SubscriptionPaymentPage: React.FC = () => {
       merchantTransId,
       paymentType: scenarioType,
       returnUrl: `${baseUrl}/payment-result?orderId=${merchantTransId}&paymentType=${scenarioType}&amount=${selectedPlan.price}&currency=${selectedPlan.currency}&isRecurring=true&userReference=${userReference}${devModeEnabled ? '&devMode=true' : ''}`,
-      webhookUrl: `${API_BASE_URL}/api/v1/payment/webhook`,
+      webhookUrl: `${API_BASE_URL || window.location.origin}/api/v1/payment/webhook`,
       isRecurring: true,
       userReference: userReference,
     };
@@ -188,7 +188,7 @@ const SubscriptionPaymentPage: React.FC = () => {
       merchantTransId,
       paymentType: 'directapi',
       returnUrl: `${baseUrl}/payment-result?orderId=${merchantTransId}&paymentType=directapi&amount=${selectedPlan.price}&currency=${selectedPlan.currency}&isRecurring=true&userReference=${userReference}${devModeEnabled ? '&devMode=true' : ''}`,
-      webhookUrl: `${API_BASE_URL}/api/v1/payment/webhook`,
+      webhookUrl: `${API_BASE_URL || window.location.origin}/api/v1/payment/webhook`,
       cardInfo,
       isRecurring: true,
       userReference: userReference,

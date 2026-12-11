@@ -34,7 +34,7 @@ export const useAppState = () => {
     
     try {
       console.log('开始加载初始数据...');
-      console.log('API Base URL:', import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080');
+      console.log('API Base URL:', import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080');
       
       const [countries, scenarios, configData] = await Promise.all([
         apiService.getCountries(),
