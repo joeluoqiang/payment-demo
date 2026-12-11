@@ -1,7 +1,10 @@
 import axios from 'axios';
 import type { Country, PaymentScenario, PaymentRequest, PaymentResponse, SubscriptionPlan, RecurringPaymentRequest, StoredToken, ApiLogEntry } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+// VITE_API_BASE_URL=same-origin: API is served from the page's own origin (e.g. preview behind a reverse proxy)
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL === 'same-origin'
+  ? window.location.origin
+  : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080');
 
 const api = axios.create({
   baseURL: `${API_BASE_URL}/api/v1`,

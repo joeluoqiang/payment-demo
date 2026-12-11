@@ -20,7 +20,10 @@ import { useApp } from '../context/AppContext';
 import { useDeveloperMode } from '../context/DeveloperModeContext';
 import Cookies from 'js-cookie';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+// VITE_API_BASE_URL=same-origin: API is served from the page's own origin (e.g. preview behind a reverse proxy)
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL === 'same-origin'
+  ? window.location.origin
+  : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080');
 
 const { Title, Text, Paragraph } = Typography;
 const { Step } = Steps;
